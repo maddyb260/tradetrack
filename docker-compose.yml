@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tradetrack
+      POSTGRES_PASSWORD: tradetrack
+      POSTGRES_DB: tradetrack
+    ports:
+      - "5433:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://tradetrack:tradetrack@db:5432/tradetrack
+      JWT_SECRET: "dev-change-me"
+      JWT_AUDIENCE: "tradetrack"
+      JWT_ISSUER: "tradetrack-api"
+      CORS_ORIGINS: "http://localhost:5174"
+    ports:
+      - "8001:8001"
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_BASE: "http://localhost:8001"
+    ports:
+      - "5174:5174"
+    depends_on:
+      - backend
+
+volumes:
+  dbdata:
